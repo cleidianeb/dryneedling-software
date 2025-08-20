@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Tratamento</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
+    h1 { color: #333; }
+    .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    label { font-weight: bold; display: block; margin-top: 10px; }
+    input, select, textarea { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; }
+    button { margin-top: 15px; padding: 10px 20px; border: none; background: #007bff; color: #fff; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .output { margin-top: 20px; padding: 15px; background: #e9f7ef; border-left: 5px solid #28a745; }
+    .saved { margin-top: 20px; padding: 15px; background: #fff3cd; border-left: 5px solid #ffc107; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Gerador de Tratamento</h1>
+    <form id="tratamentoForm">
+      <label>Nome do Cliente:</label>
+      <input type="text" id="nome" required>
+
+      <label>Idade:</label>
+      <input type="number" id="idade" required>
+
+      <label>Tipo de Dor:</label>
+      <select id="dor">
+        <option value="aguda">Dor Aguda</option>
+        <option value="cronica">Dor Crônica</option>
+      </select>
+
+      <label>Descrição da Queixa:</label>
+      <textarea id="descricao"></textarea>
+
+      <button type="button" onclick="gerarTratamento()">Gerar Plano</button>
+    </form>
+
+    <div id="resultado" class="output" style="display:none;"></div>
+
+    <h2>Clientes Salvos</h2>
+    <div id="clientesSalvos" class="saved"></div>
+  </div>
+
+  <script>
+    function gerarTratamento() {
+      let nome = document.getElementById('nome').value;
+      let idade = document.getElementById('idade').value;
+      let dor = document.getElementById('dor').value;
+      let descricao = document.getElementById('descricao').value;
+
+      let sessoes = dor === "aguda" ? 10 : 20;
+      let plano = dor === "aguda" ? "Terapia com foco em analgesia rápida, exercícios leves e fisioterapia localizada."
+                                  : "Tratamento prolongado com fortalecimento, mobilidade e acompanhamento contínuo.";
+
+      let resultado = `<h3>Plano de Tratamento</h3>
+                       <p><b>Cliente:</b> ${nome} (${idade} anos)</p>
+                       <p><b>Tipo de Dor:</b> ${dor}</p>
+                       <p><b>Descrição:</b> ${descricao}</p>
+                       <p><b>Sessões Recomendadas:</b> ${sessoes}</p>
+                       <p><b>Tratamento:</b> ${plano}</p>`;
+
+      document.getElementById('resultado').innerHTML = resultado;
+      document.getElementById('resultado').style.display = 'block';
+
+      salvarCliente(nome, idade, dor, descricao, sessoes, plano);
+    }
+
+    function salvarCliente(nome, idade, dor, descricao, sessoes, plano) {
+      let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+      clientes.push({nome, idade, dor, descricao, sessoes, plano});
+      localStorage.setItem('clientes', JSON.stringify(clientes));
+      mostrarClientes();
+    }
+
+    function mostrarClientes() {
+      let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+      let lista = "";
+      clientes.forEach((c, i) => {
+        lista += `<p><b>${i+1}. ${c.nome}</b> - ${c.idade} anos - ${c.dor} - ${c.sessoes} sessões</p>`;
+      });
+      document.getElementById('clientesSalvos').innerHTML = lista;
+    }
+
+    window.onload = mostrarClientes;
+  </script>
+</body>
+</html>
